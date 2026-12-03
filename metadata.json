@@ -1,0 +1,8 @@
+{
+  "name": "Modern Kent Orkestrası — Kurumsal Tanıtım Kataloğu",
+  "description": "Oteller, galalar ve kurumsal etkinlikler için Modern Kent Orkestrası dijital tanıtım kataloğu, müzikal konseptler, Google Drive medya arşivi ve yönetici portalı.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

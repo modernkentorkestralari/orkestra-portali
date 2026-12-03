@@ -1,0 +1,42 @@
+{
+  "packageId": "com.modernkentorkestrasi.portal",
+  "host": "ais-pre-tpgie63e4shujix4egdqeu-682474662883.europe-west3.run.app",
+  "name": "Modern Kent Orkestrası",
+  "launcherName": "Modern Kent",
+  "display": "standalone",
+  "themeColor": "#06111B",
+  "navigationColor": "#06111B",
+  "navigationColorDark": "#06111B",
+  "navigationDividerColor": "#D4AF6A",
+  "navigationDividerColorDark": "#D4AF6A",
+  "backgroundColor": "#06111B",
+  "enableNotifications": false,
+  "startUrl": "/?enter=portal",
+  "iconUrl": "https://ais-pre-tpgie63e4shujix4egdqeu-682474662883.europe-west3.run.app/pwa-512x512.png",
+  "maskableIconUrl": "https://ais-pre-tpgie63e4shujix4egdqeu-682474662883.europe-west3.run.app/pwa-maskable-512x512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "./android.keystore",
+    "alias": "modernkent"
+  },
+  "appVersionName": "1.0.0",
+  "appVersionCode": 1,
+  "shortcuts": [
+    {
+      "name": "Müsaitlik Takvimi & Teklif",
+      "shortName": "Takvim",
+      "url": "/?view=takvim",
+      "chosenIconUrl": "https://ais-pre-tpgie63e4shujix4egdqeu-682474662883.europe-west3.run.app/pwa-192x192.png"
+    }
+  ],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://ais-pre-tpgie63e4shujix4egdqeu-682474662883.europe-west3.run.app/manifest.webmanifest",
+  "fallbackType": "customtabs",
+  "features": {},
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "orientation": "portrait"
+}

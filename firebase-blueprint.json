@@ -1,0 +1,306 @@
+{
+  "entities": {
+    "CatalogProfile": {
+      "title": "CatalogProfile",
+      "description": "Corporate orchestra catalog metadata, editable poster/logo/cover settings, Vision/Mission texts, and official contact channels.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "subtitle": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "logoUrl": { "type": "string", "maxLength": 200000 },
+        "coverImageUrl": { "type": "string", "maxLength": 250000 },
+        "coverImageUrls": {
+          "type": "array",
+          "maxItems": 6,
+          "items": { "type": "string", "maxLength": 250000 }
+        },
+        "posterTitle": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "posterDescription": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "posterImageUrl": { "type": "string", "maxLength": 250000 },
+        "posterCtaText": { "type": "string", "maxLength": 80 },
+        "visionTitle": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "visionText": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "missionTitle": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "missionText": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "contactEmail": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"
+        },
+        "contactPhone": { "type": "string", "maxLength": 60 },
+        "contactPersonName": { "type": "string", "maxLength": 120 },
+        "contactPhone2": { "type": "string", "maxLength": 60 },
+        "contactPersonName2": { "type": "string", "maxLength": 120 },
+        "contactLink": { "type": "string", "maxLength": 500 },
+        "contactHeadline": { "type": "string", "maxLength": 240 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "title",
+        "subtitle",
+        "logoUrl",
+        "coverImageUrl",
+        "coverImageUrls",
+        "posterTitle",
+        "posterDescription",
+        "posterImageUrl",
+        "posterCtaText",
+        "visionTitle",
+        "visionText",
+        "missionTitle",
+        "missionText",
+        "contactEmail",
+        "contactPhone",
+        "contactPersonName",
+        "contactPhone2",
+        "contactPersonName2",
+        "contactLink",
+        "contactHeadline",
+        "updatedAt"
+      ]
+    },
+    "CoverSlide": {
+      "title": "CoverSlide",
+      "description": "Individual rotating cover photograph or Google Drive image link displayed on the portal cover.",
+      "type": "object",
+      "properties": {
+        "url": { "type": "string", "minLength": 1, "maxLength": 250000 },
+        "sortOrder": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["url", "sortOrder", "updatedAt"]
+    },
+    "MusicGroup": {
+      "title": "MusicGroup",
+      "description": "Ensemble formation packages such as Duo, Trio, Quartet, Quintet, and Full Orchestra.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "formationType": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "instruments": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "idealFor": { "type": "string", "maxLength": 200 },
+        "duration": { "type": "string", "maxLength": 80 },
+        "description": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "photoUrl": { "type": "string", "maxLength": 200000 },
+        "sortOrder": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "name",
+        "formationType",
+        "instruments",
+        "idealFor",
+        "duration",
+        "description",
+        "photoUrl",
+        "sortOrder",
+        "updatedAt"
+      ]
+    },
+    "Musician": {
+      "title": "Musician",
+      "description": "Orchestra ensemble member card with role, short biography, and optional photo or Drive portrait URL.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "instrument": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "bio": { "type": "string", "maxLength": 600 },
+        "photoUrl": { "type": "string", "maxLength": 200000 },
+        "sortOrder": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "instrument", "bio", "photoUrl", "sortOrder", "updatedAt"]
+    },
+    "MusicalConcept": {
+      "title": "MusicalConcept",
+      "description": "Musical concepts and hotel event timeline stages.",
+      "type": "object",
+      "properties": {
+        "timeSlot": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "category": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "ensembleSize": { "type": "string", "maxLength": 100 },
+        "description": { "type": "string", "minLength": 1, "maxLength": 1200 },
+        "sampleWorks": { "type": "string", "maxLength": 600 },
+        "sortOrder": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "timeSlot",
+        "title",
+        "category",
+        "ensembleSize",
+        "description",
+        "sampleWorks",
+        "sortOrder",
+        "updatedAt"
+      ]
+    },
+    "MediaItem": {
+      "title": "MediaItem",
+      "description": "Orchestra or group event photo/video item supporting Google Drive share links, direct URLs, group linking, and custom cover photos.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "mediaType": { "type": "string", "enum": ["video", "photo"] },
+        "sourceType": { "type": "string", "enum": ["drive", "youtube", "direct"] },
+        "url": { "type": "string", "minLength": 1, "maxLength": 1500 },
+        "driveFileId": { "type": "string", "maxLength": 200 },
+        "coverUrl": { "type": "string", "maxLength": 200000 },
+        "groupId": { "type": "string", "maxLength": 128 },
+        "conceptTag": { "type": "string", "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 600 },
+        "sortOrder": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "title",
+        "mediaType",
+        "sourceType",
+        "url",
+        "driveFileId",
+        "coverUrl",
+        "groupId",
+        "conceptTag",
+        "description",
+        "sortOrder",
+        "createdAt"
+      ]
+    },
+    "CalendarEvent": {
+      "title": "CalendarEvent",
+      "description": "Publicly visible date availability and scheduled event slot (no private client PII).",
+      "type": "object",
+      "properties": {
+        "eventDate": { "type": "string", "minLength": 8, "maxLength": 20 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "groupName": { "type": "string", "maxLength": 120 },
+        "timeSlot": { "type": "string", "maxLength": 60 },
+        "status": { "type": "string", "enum": ["booked", "option", "available"] },
+        "notes": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["eventDate", "title", "groupName", "timeSlot", "status", "notes", "createdAt"]
+    },
+    "HotelContact": {
+      "title": "HotelContact",
+      "description": "Admin-only saved hotel email contact for bulk poster distribution.",
+      "type": "object",
+      "properties": {
+        "hotelName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"
+        },
+        "contactPerson": { "type": "string", "maxLength": 120 },
+        "city": { "type": "string", "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["hotelName", "email", "contactPerson", "city", "createdAt"]
+    },
+    "PortalAnalytics": {
+      "title": "PortalAnalytics",
+      "description": "Aggregate visitor and poster click counters for the admin dashboard.",
+      "type": "object",
+      "properties": {
+        "totalClicks": { "type": "integer" },
+        "posterClicks": { "type": "integer" },
+        "mediaClicks": { "type": "integer" },
+        "lastVisitedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["totalClicks", "posterClicks", "mediaClicks", "lastVisitedAt"]
+    },
+    "VisitEvent": {
+      "title": "VisitEvent",
+      "description": "Anonymous portal entry click event (no PII stored).",
+      "type": "object",
+      "properties": {
+        "source": { "type": "string", "enum": ["poster", "direct", "media"] },
+        "deviceType": { "type": "string", "enum": ["mobile", "desktop"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["source", "deviceType", "createdAt"]
+    },
+    "HotelInquiry": {
+      "title": "HotelInquiry",
+      "description": "Hotel event booking inquiry submitted from the portal contact section.",
+      "type": "object",
+      "properties": {
+        "hotelName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "contactName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "contactEmail": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"
+        },
+        "contactPhone": { "type": "string", "maxLength": 60 },
+        "eventDate": { "type": "string", "maxLength": 40 },
+        "conceptTitle": { "type": "string", "maxLength": 140 },
+        "message": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "status": { "type": "string", "enum": ["new", "reviewed", "archived"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "hotelName",
+        "contactName",
+        "contactEmail",
+        "contactPhone",
+        "eventDate",
+        "conceptTitle",
+        "message",
+        "status",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/catalog/{catalogId}": {
+      "schema": { "$ref": "#/entities/CatalogProfile" },
+      "description": "Main corporate catalog configuration document (catalog/main)."
+    },
+    "/cover_slides/{slideId}": {
+      "schema": { "$ref": "#/entities/CoverSlide" },
+      "description": "Unlimited rotating cover slides (uploaded photos or Google Drive links) for the portal cover."
+    },
+    "/groups/{groupId}": {
+      "schema": { "$ref": "#/entities/MusicGroup" },
+      "description": "Music ensemble packages (Duo, Trio, Quartet, Full Orchestra)."
+    },
+    "/musicians/{musicianId}": {
+      "schema": { "$ref": "#/entities/Musician" },
+      "description": "Ensemble member profiles shown in the Kadro section."
+    },
+    "/concepts/{conceptId}": {
+      "schema": { "$ref": "#/entities/MusicalConcept" },
+      "description": "Musical concepts and event flow stages."
+    },
+    "/media/{mediaId}": {
+      "schema": { "$ref": "#/entities/MediaItem" },
+      "description": "Portfolio photos and videos (including Google Drive links)."
+    },
+    "/calendar_events/{eventId}": {
+      "schema": { "$ref": "#/entities/CalendarEvent" },
+      "description": "Event schedule and date availability status for calendar automation."
+    },
+    "/hotel_contacts/{contactId}": {
+      "schema": { "$ref": "#/entities/HotelContact" },
+      "description": "Admin-only saved hotel mailing list for bulk poster distribution."
+    },
+    "/analytics/{analyticsId}": {
+      "schema": { "$ref": "#/entities/PortalAnalytics" },
+      "description": "Portal visitor click counters (analytics/portal), readable only by admin."
+    },
+    "/visit_events/{eventId}": {
+      "schema": { "$ref": "#/entities/VisitEvent" },
+      "description": "Anonymous portal entry events, readable only by admin."
+    },
+    "/inquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/HotelInquiry" },
+      "description": "Hotel inquiry records containing PII, strictly readable and manageable only by admin."
+    }
+  }
+}

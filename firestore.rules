@@ -1,0 +1,395 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        (
+          request.auth.token.email == 'modernkentorkestrasi@gmail.com' &&
+          request.auth.token.email_verified == true
+        ) ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidEmail(val) {
+      return val is string && val.size() >= 3 && val.size() <= 160 && val.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$');
+    }
+
+    // Validation Blueprints
+    function isValidCatalogProfile(data) {
+      return data.keys().hasAll([
+        'title', 'subtitle', 'logoUrl', 'coverImageUrl', 'coverImageUrls',
+        'posterTitle', 'posterDescription',
+        'posterImageUrl', 'posterCtaText',
+        'visionTitle', 'visionText', 'missionTitle', 'missionText',
+        'contactEmail', 'contactPhone', 'contactPersonName', 'contactPhone2', 'contactPersonName2', 'contactLink', 'contactHeadline', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'title', 'subtitle', 'logoUrl', 'coverImageUrl', 'coverImageUrls',
+        'posterTitle', 'posterDescription',
+        'posterImageUrl', 'posterCtaText',
+        'visionTitle', 'visionText', 'missionTitle', 'missionText',
+        'contactEmail', 'contactPhone', 'contactPersonName', 'contactPhone2', 'contactPersonName2', 'contactLink', 'contactHeadline', 'updatedAt'
+      ]) &&
+      data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+      data.subtitle is string && data.subtitle.size() >= 1 && data.subtitle.size() <= 160 &&
+      data.logoUrl is string && data.logoUrl.size() <= 200000 &&
+      data.coverImageUrl is string && data.coverImageUrl.size() <= 250000 &&
+      data.coverImageUrls is list && data.coverImageUrls.size() <= 6 &&
+      (data.coverImageUrls.size() == 0 || (data.coverImageUrls[0] is string && data.coverImageUrls[0].size() <= 250000)) &&
+      (data.coverImageUrls.size() <= 1 || (data.coverImageUrls[1] is string && data.coverImageUrls[1].size() <= 250000)) &&
+      (data.coverImageUrls.size() <= 2 || (data.coverImageUrls[2] is string && data.coverImageUrls[2].size() <= 250000)) &&
+      (data.coverImageUrls.size() <= 3 || (data.coverImageUrls[3] is string && data.coverImageUrls[3].size() <= 250000)) &&
+      (data.coverImageUrls.size() <= 4 || (data.coverImageUrls[4] is string && data.coverImageUrls[4].size() <= 250000)) &&
+      (data.coverImageUrls.size() <= 5 || (data.coverImageUrls[5] is string && data.coverImageUrls[5].size() <= 250000)) &&
+      data.posterTitle is string && data.posterTitle.size() >= 1 && data.posterTitle.size() <= 160 &&
+      data.posterDescription is string && data.posterDescription.size() >= 1 && data.posterDescription.size() <= 500 &&
+      data.posterImageUrl is string && data.posterImageUrl.size() <= 250000 &&
+      data.posterCtaText is string && data.posterCtaText.size() <= 80 &&
+      data.visionTitle is string && data.visionTitle.size() >= 1 && data.visionTitle.size() <= 80 &&
+      data.visionText is string && data.visionText.size() >= 1 && data.visionText.size() <= 2000 &&
+      data.missionTitle is string && data.missionTitle.size() >= 1 && data.missionTitle.size() <= 80 &&
+      data.missionText is string && data.missionText.size() >= 1 && data.missionText.size() <= 2000 &&
+      isValidEmail(data.contactEmail) &&
+      data.contactPhone is string && data.contactPhone.size() <= 60 &&
+      data.contactPersonName is string && data.contactPersonName.size() <= 120 &&
+      data.contactPhone2 is string && data.contactPhone2.size() <= 60 &&
+      data.contactPersonName2 is string && data.contactPersonName2.size() <= 120 &&
+      data.contactLink is string && data.contactLink.size() <= 500 &&
+      data.contactHeadline is string && data.contactHeadline.size() <= 240 &&
+      data.updatedAt == request.time;
+    }
+
+    function isValidCoverSlide(data) {
+      return data.keys().hasAll(['url', 'sortOrder', 'updatedAt']) &&
+      data.keys().hasOnly(['url', 'sortOrder', 'updatedAt']) &&
+      data.url is string && data.url.size() >= 1 && data.url.size() <= 250000 &&
+      data.sortOrder is int && data.sortOrder >= 0 && data.sortOrder <= 5000 &&
+      data.updatedAt == request.time;
+    }
+
+    function isValidMusicGroup(data) {
+      return data.keys().hasAll([
+        'name', 'formationType', 'instruments', 'idealFor',
+        'duration', 'description', 'photoUrl', 'sortOrder', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'name', 'formationType', 'instruments', 'idealFor',
+        'duration', 'description', 'photoUrl', 'sortOrder', 'updatedAt'
+      ]) &&
+      data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+      data.formationType is string && data.formationType.size() >= 1 && data.formationType.size() <= 60 &&
+      data.instruments is string && data.instruments.size() >= 1 && data.instruments.size() <= 200 &&
+      data.idealFor is string && data.idealFor.size() <= 200 &&
+      data.duration is string && data.duration.size() <= 80 &&
+      data.description is string && data.description.size() >= 1 && data.description.size() <= 1000 &&
+      data.photoUrl is string && data.photoUrl.size() <= 200000 &&
+      data.sortOrder is int && data.sortOrder >= 0 && data.sortOrder <= 1000 &&
+      data.updatedAt == request.time;
+    }
+
+    function isValidMusician(data) {
+      return data.keys().hasAll(['name', 'instrument', 'bio', 'photoUrl', 'sortOrder', 'updatedAt']) &&
+      data.keys().hasOnly(['name', 'instrument', 'bio', 'photoUrl', 'sortOrder', 'updatedAt']) &&
+      data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
+      data.instrument is string && data.instrument.size() >= 1 && data.instrument.size() <= 60 &&
+      data.bio is string && data.bio.size() <= 600 &&
+      data.photoUrl is string && data.photoUrl.size() <= 200000 &&
+      data.sortOrder is int && data.sortOrder >= 0 && data.sortOrder <= 1000 &&
+      data.updatedAt == request.time;
+    }
+
+    function isValidMusicalConcept(data) {
+      return data.keys().hasAll([
+        'timeSlot', 'title', 'category', 'ensembleSize',
+        'description', 'sampleWorks', 'sortOrder', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'timeSlot', 'title', 'category', 'ensembleSize',
+        'description', 'sampleWorks', 'sortOrder', 'updatedAt'
+      ]) &&
+      data.timeSlot is string && data.timeSlot.size() >= 1 && data.timeSlot.size() <= 60 &&
+      data.title is string && data.title.size() >= 1 && data.title.size() <= 140 &&
+      data.category is string && data.category.size() >= 1 && data.category.size() <= 80 &&
+      data.ensembleSize is string && data.ensembleSize.size() <= 100 &&
+      data.description is string && data.description.size() >= 1 && data.description.size() <= 1200 &&
+      data.sampleWorks is string && data.sampleWorks.size() <= 600 &&
+      data.sortOrder is int && data.sortOrder >= 0 && data.sortOrder <= 1000 &&
+      data.updatedAt == request.time;
+    }
+
+    function isValidMediaItem(data) {
+      return data.keys().hasAll([
+        'title', 'mediaType', 'sourceType', 'url',
+        'driveFileId', 'coverUrl', 'groupId', 'conceptTag', 'description', 'sortOrder', 'createdAt'
+      ]) &&
+      data.keys().hasOnly([
+        'title', 'mediaType', 'sourceType', 'url',
+        'driveFileId', 'coverUrl', 'groupId', 'conceptTag', 'description', 'sortOrder', 'createdAt'
+      ]) &&
+      data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+      data.mediaType in ['video', 'photo'] &&
+      data.sourceType in ['drive', 'youtube', 'direct'] &&
+      data.url is string && data.url.size() >= 1 && data.url.size() <= 1500 &&
+      data.driveFileId is string && data.driveFileId.size() <= 200 &&
+      data.coverUrl is string && data.coverUrl.size() <= 200000 &&
+      data.groupId is string && data.groupId.size() <= 128 &&
+      data.conceptTag is string && data.conceptTag.size() <= 80 &&
+      data.description is string && data.description.size() <= 600 &&
+      data.sortOrder is int && data.sortOrder >= 0 && data.sortOrder <= 5000 &&
+      data.createdAt is timestamp;
+    }
+
+    function isValidCalendarEvent(data) {
+      return data.keys().hasAll([
+        'eventDate', 'title', 'groupName', 'timeSlot', 'status', 'notes', 'createdAt'
+      ]) &&
+      data.keys().hasOnly([
+        'eventDate', 'title', 'groupName', 'timeSlot', 'status', 'notes', 'createdAt'
+      ]) &&
+      data.eventDate is string && data.eventDate.size() >= 8 && data.eventDate.size() <= 20 &&
+      data.title is string && data.title.size() >= 1 && data.title.size() <= 140 &&
+      data.groupName is string && data.groupName.size() <= 120 &&
+      data.timeSlot is string && data.timeSlot.size() <= 60 &&
+      data.status in ['booked', 'option', 'available'] &&
+      data.notes is string && data.notes.size() <= 400 &&
+      data.createdAt is timestamp;
+    }
+
+    function isValidHotelContact(data) {
+      return data.keys().hasAll(['hotelName', 'email', 'contactPerson', 'city', 'createdAt']) &&
+      data.keys().hasOnly(['hotelName', 'email', 'contactPerson', 'city', 'createdAt']) &&
+      data.hotelName is string && data.hotelName.size() >= 1 && data.hotelName.size() <= 160 &&
+      isValidEmail(data.email) &&
+      data.contactPerson is string && data.contactPerson.size() <= 120 &&
+      data.city is string && data.city.size() <= 80 &&
+      data.createdAt is timestamp;
+    }
+
+    function isValidPortalAnalytics(data) {
+      return data.keys().hasAll(['totalClicks', 'posterClicks', 'mediaClicks', 'lastVisitedAt']) &&
+      data.keys().hasOnly(['totalClicks', 'posterClicks', 'mediaClicks', 'lastVisitedAt']) &&
+      data.totalClicks is int && data.totalClicks >= 0 &&
+      data.posterClicks is int && data.posterClicks >= 0 &&
+      data.mediaClicks is int && data.mediaClicks >= 0 &&
+      data.lastVisitedAt == request.time;
+    }
+
+    function isValidVisitEvent(data) {
+      return data.keys().hasAll(['source', 'deviceType', 'createdAt']) &&
+      data.keys().hasOnly(['source', 'deviceType', 'createdAt']) &&
+      data.source in ['poster', 'direct', 'media'] &&
+      data.deviceType in ['mobile', 'desktop'] &&
+      data.createdAt == request.time;
+    }
+
+    function isValidHotelInquiry(data) {
+      return data.keys().hasAll([
+        'hotelName', 'contactName', 'contactEmail', 'contactPhone',
+        'eventDate', 'conceptTitle', 'message', 'status', 'createdAt'
+      ]) &&
+      data.keys().hasOnly([
+        'hotelName', 'contactName', 'contactEmail', 'contactPhone',
+        'eventDate', 'conceptTitle', 'message', 'status', 'createdAt'
+      ]) &&
+      data.hotelName is string && data.hotelName.size() >= 1 && data.hotelName.size() <= 160 &&
+      data.contactName is string && data.contactName.size() >= 1 && data.contactName.size() <= 120 &&
+      isValidEmail(data.contactEmail) &&
+      data.contactPhone is string && data.contactPhone.size() <= 60 &&
+      data.eventDate is string && data.eventDate.size() <= 40 &&
+      data.conceptTitle is string && data.conceptTitle.size() <= 140 &&
+      data.message is string && data.message.size() >= 1 && data.message.size() <= 2000 &&
+      data.status in ['new', 'reviewed', 'archived'] &&
+      data.createdAt is timestamp;
+    }
+
+    // Connection test helper document
+    match /test/connection {
+      allow get: if true;
+    }
+
+    // Admins registry
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && isSignedIn() && (request.auth.uid == adminId || isAdmin());
+    }
+
+    // Catalog Profile (public read for hotel visitors, admin-only write)
+    match /catalog/{catalogId} {
+      allow get: if isValidId(catalogId);
+      allow create: if isValidId(catalogId) && isAdmin() && isValidCatalogProfile(incoming());
+      allow update: if isValidId(catalogId) && isAdmin() && isValidCatalogProfile(incoming()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'subtitle', 'logoUrl', 'coverImageUrl', 'coverImageUrls',
+          'posterTitle', 'posterDescription',
+          'posterImageUrl', 'posterCtaText',
+          'visionTitle', 'visionText', 'missionTitle', 'missionText',
+          'contactEmail', 'contactPhone', 'contactPersonName', 'contactPhone2', 'contactPersonName2', 'contactLink', 'contactHeadline', 'updatedAt'
+        ]);
+      allow delete: if isValidId(catalogId) && isAdmin();
+    }
+
+    // Unlimited Rotating Cover Slides (Public read, Admin-only write)
+    match /cover_slides/{slideId} {
+      allow get: if isValidId(slideId);
+      allow list: if true;
+      allow create: if isValidId(slideId) && isAdmin() && isValidCoverSlide(incoming());
+      allow update: if isValidId(slideId) && isAdmin() && isValidCoverSlide(incoming()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['url', 'sortOrder', 'updatedAt']);
+      allow delete: if isValidId(slideId) && isAdmin();
+    }
+
+    // Music Groups (Duo, Trio, Quartet, etc.)
+    match /groups/{groupId} {
+      allow get: if isValidId(groupId);
+      allow list: if true;
+      allow create: if isValidId(groupId) && isAdmin() && isValidMusicGroup(incoming());
+      allow update: if isValidId(groupId) && isAdmin() && isValidMusicGroup(incoming()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'formationType', 'instruments', 'idealFor',
+          'duration', 'description', 'photoUrl', 'sortOrder', 'updatedAt'
+        ]);
+      allow delete: if isValidId(groupId) && isAdmin();
+    }
+
+    // Musicians (Kadro)
+    match /musicians/{musicianId} {
+      allow get: if isValidId(musicianId);
+      allow list: if true;
+      allow create: if isValidId(musicianId) && isAdmin() && isValidMusician(incoming());
+      allow update: if isValidId(musicianId) && isAdmin() && isValidMusician(incoming()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'instrument', 'bio', 'photoUrl', 'sortOrder', 'updatedAt'
+        ]);
+      allow delete: if isValidId(musicianId) && isAdmin();
+    }
+
+    // Musical Concepts & Event Flow
+    match /concepts/{conceptId} {
+      allow get: if isValidId(conceptId);
+      allow list: if true;
+      allow create: if isValidId(conceptId) && isAdmin() && isValidMusicalConcept(incoming());
+      allow update: if isValidId(conceptId) && isAdmin() && isValidMusicalConcept(incoming()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'timeSlot', 'title', 'category', 'ensembleSize',
+          'description', 'sampleWorks', 'sortOrder', 'updatedAt'
+        ]);
+      allow delete: if isValidId(conceptId) && isAdmin();
+    }
+
+    // Portfolio Media (Google Drive Videos & Photos)
+    match /media/{mediaId} {
+      allow get: if isValidId(mediaId);
+      allow list: if true;
+      allow create: if isValidId(mediaId) && isAdmin() && isValidMediaItem(incoming()) &&
+        incoming().createdAt == request.time;
+      allow update: if isValidId(mediaId) && isAdmin() && isValidMediaItem(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'mediaType', 'sourceType', 'url',
+          'driveFileId', 'coverUrl', 'groupId', 'conceptTag', 'description', 'sortOrder'
+        ]);
+      allow delete: if isValidId(mediaId) && isAdmin();
+    }
+
+    // Calendar Events (Public availability, Admin-only write, zero PII)
+    match /calendar_events/{eventId} {
+      allow get: if isValidId(eventId);
+      allow list: if true;
+      allow create: if isValidId(eventId) && isAdmin() && isValidCalendarEvent(incoming()) &&
+        incoming().createdAt == request.time;
+      allow update: if isValidId(eventId) && isAdmin() && isValidCalendarEvent(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'eventDate', 'title', 'groupName', 'timeSlot', 'status', 'notes'
+        ]);
+      allow delete: if isValidId(eventId) && isAdmin();
+    }
+
+    // Hotel Mailing Contacts (Strict Admin-only PII isolation)
+    match /hotel_contacts/{contactId} {
+      allow get: if isValidId(contactId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(contactId) && isAdmin() && isValidHotelContact(incoming()) &&
+        incoming().createdAt == request.time;
+      allow update: if isValidId(contactId) && isAdmin() && isValidHotelContact(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'hotelName', 'email', 'contactPerson', 'city'
+        ]);
+      allow delete: if isValidId(contactId) && isAdmin();
+    }
+
+    // Portal Click Counter
+    match /analytics/{analyticsId} {
+      allow get: if isValidId(analyticsId) && isAdmin();
+      allow create: if isValidId(analyticsId) && analyticsId == 'portal' &&
+        isValidPortalAnalytics(incoming()) && (
+          isAdmin() || (
+            incoming().totalClicks == 1 &&
+            incoming().posterClicks >= 0 && incoming().posterClicks <= 1 &&
+            incoming().mediaClicks >= 0 && incoming().mediaClicks <= 1
+          )
+        );
+      allow update: if isValidId(analyticsId) && analyticsId == 'portal' &&
+        isValidPortalAnalytics(incoming()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'totalClicks', 'posterClicks', 'mediaClicks', 'lastVisitedAt'
+        ]) && (
+          isAdmin() || (
+            incoming().totalClicks >= existing().totalClicks &&
+            incoming().totalClicks <= existing().totalClicks + 1 &&
+            incoming().posterClicks >= existing().posterClicks &&
+            incoming().posterClicks <= existing().posterClicks + 1 &&
+            incoming().mediaClicks >= existing().mediaClicks &&
+            incoming().mediaClicks <= existing().mediaClicks + 1
+          )
+        );
+      allow delete: if isValidId(analyticsId) && isAdmin();
+    }
+
+    // Anonymous Visit Events
+    match /visit_events/{eventId} {
+      allow get: if isValidId(eventId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(eventId) && isValidVisitEvent(incoming());
+      allow delete: if isValidId(eventId) && isAdmin();
+    }
+
+    // Hotel Inquiries (strict PII protection)
+    match /inquiries/{inquiryId} {
+      allow get: if isValidId(inquiryId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(inquiryId) && isValidHotelInquiry(incoming()) &&
+        incoming().status == 'new' &&
+        incoming().createdAt == request.time;
+      allow update: if isValidId(inquiryId) && isAdmin() && isValidHotelInquiry(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status']);
+      allow delete: if isValidId(inquiryId) && isAdmin();
+    }
+  }
+}
